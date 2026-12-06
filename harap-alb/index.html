@@ -1,0 +1,1911 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="canopy">
+  <title>Povestea lui Harap-Alb — Ghid interactiv de studiu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Canopy earth strata) */
+      --background: #FFFDF9;
+      --surface-container-low: #F2F8F7;
+      --surface-container: #E4EFEE;
+      --surface-container-high: #D2E4E2;
+
+      /* Ink */
+      --on-surface: #0F2A2A;
+      --on-surface-variant: #3A5454;
+
+      /* Lines */
+      --outline: #6C8787;
+      --outline-variant: #C7D9D8;
+
+      /* Accents */
+      --primary: #0E6B6B;
+      --primary-hover: #0A5555;
+      --on-primary: #ffffff;
+      --primary-container: #DCEEED;
+      --on-primary-container: #0A4848;
+      --secondary: #3A5454;
+      --tertiary: #0E6B6B;
+      --tertiary-container: #FFB997;
+      --on-tertiary-container: #0F2A2A;
+
+      /* Paleta Ora mea de română: turcoaz, piersică, alb cald, cerneală — fără roșu */
+      --positive: #0E6B6B;
+      --positive-bg: #DCEEED;
+      --positive-border: #0E6B6B;
+      --positive-ink: #0A4848;
+      --warning: #0F2A2A;
+      --try-again-bg: #FFE7DA;
+      --try-again-border: #FFB997;
+      --try-again-ink: #0F2A2A;
+      --neutral-hint-bg: #e7ecef;
+      --neutral-hint-border: #b4c2c9;
+      --neutral-hint-ink: #2c4350;
+      --error: #0F2A2A;
+      --on-error: #ffffff;
+
+      /* Focus ring */
+      --focus: #0E6B6B;
+
+      /* Fonts */
+      --font-headline: 'Caveat Brush', cursive;
+      --font-body: 'Nunito', sans-serif;
+      --font-label: 'Nunito', sans-serif;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.6rem, 1.8rem + 3.4vw, 4rem);
+      --headline-size: clamp(2rem, 1.5rem + 1.8vw, 2.7rem);
+      --subhead-size: clamp(1.55rem, 1.4rem + 0.5vw, 1.7rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --shadow-soft: 0 4px 20px rgb(42 48 43 / 0.06);
+      --shadow-soft-hover: 0 8px 28px rgb(42 48 43 / 0.09);
+      --border-soft: 1px solid rgb(203 197 184 / 0.75);
+      --focus-glow: 0 0 0 3px rgb(14 107 107 / 0.28);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Sticky Top Navigation & Progress Bar */
+    .study-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: var(--surface-container-low);
+      border-bottom: var(--border-soft);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .study-topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: var(--space-sm) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm) var(--space-lg);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      padding: 0.35rem 0.7rem;
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 700;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-link:hover {
+      background-color: var(--surface-container-high);
+      color: var(--primary);
+    }
+
+    .progress-widget {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-width: 230px;
+      flex-shrink: 0;
+    }
+
+    .progress-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 150px;
+    }
+
+    .progress-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+
+    .progress-count {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      border: var(--border-soft);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    /* Main Container */
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .page-grid * {
+      min-width: 0;
+    }
+
+    section[id] {
+      scroll-margin-top: 88px;
+    }
+
+    /* Hero Header */
+    .hero {
+      display: grid;
+      gap: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--border-soft);
+    }
+
+    .kicker {
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--tertiary);
+      margin: 0;
+    }
+
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.015em;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .hero-lead {
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.225rem);
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    /* Canopy Signature Strip: 7 Moments Almanac Bar */
+    .journey-strip {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+    }
+
+    .journey-strip-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+    }
+
+    .journey-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .journey-cell {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 600;
+      min-width: 44px;
+      height: 36px;
+      padding: 0 0.6rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .journey-cell:hover {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      transform: translateY(-1px);
+    }
+
+    .journey-cell.is-start {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .journey-cell.is-end {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Section Headings */
+    .section-header {
+      display: grid;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-lg);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .section-subtitle {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    /* Section 1: 7 Key Moments */
+    .moments-list {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .moment-card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      transition: box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .moment-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm) var(--space-md);
+    }
+
+    .moment-badge {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--rounded-full);
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      flex-shrink: 0;
+    }
+
+    .moment-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .moment-summary {
+      margin: 0;
+      max-width: 72ch;
+      color: var(--on-surface);
+    }
+
+    .moment-details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .moment-box {
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+
+    .moment-box--help {
+      background-color: var(--background);
+      border: var(--border-soft);
+    }
+
+    .moment-box--lesson {
+      background-color: var(--surface-container);
+      border: var(--border-soft);
+    }
+
+    .moment-box-label {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--tertiary);
+      margin: 0;
+    }
+
+    .moment-box--help .moment-box-label {
+      color: var(--primary);
+    }
+
+    .moment-box p {
+      margin: 0;
+      font-size: 0.96rem;
+      color: var(--on-surface);
+    }
+
+    /* Section 2: Characters Explorer */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .filter-btn {
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .filter-btn:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .filter-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .character-card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+
+    .character-card.is-hidden {
+      display: none;
+    }
+
+    .character-role {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--tertiary);
+    }
+
+    .character-name {
+      font-family: var(--font-headline);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .character-desc {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Section 3: Vocabulary Flip Cards */
+    .vocab-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      padding: 0.55rem 1.1rem;
+      border-radius: var(--rounded);
+      border: 0;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .btn-primary {
+      min-height: 44px;
+      padding: 0.6rem 1.25rem;
+      border-radius: var(--rounded);
+      border: 0;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(275px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .vocab-card {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+      min-height: 225px;
+      perspective: 1000px;
+      cursor: pointer;
+      display: block;
+    }
+
+    .vocab-card-inner {
+      position: relative;
+      width: 100%;
+      min-height: 225px;
+      transition: transform var(--dur-long) var(--ease-out);
+      transform-style: preserve-3d;
+    }
+
+    .vocab-card.is-flipped .vocab-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .vocab-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .vocab-front {
+      background-color: var(--surface-container-low);
+      border: var(--border-soft);
+    }
+
+    .vocab-card:hover .vocab-front {
+      box-shadow: var(--shadow-soft-hover);
+    }
+
+    .vocab-back {
+      background-color: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      transform: rotateY(180deg);
+      overflow-y: auto;
+    }
+
+    .vocab-tag {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--tertiary);
+    }
+
+    .vocab-phrase {
+      font-family: var(--font-headline);
+      font-size: 1.28rem;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .vocab-hint-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .vocab-meaning {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .vocab-example {
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      background-color: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border-left: 3px solid var(--primary);
+      margin: 0;
+    }
+
+    /* Section 4: 6 Comprehension Questions */
+    .qa-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .qa-card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .qa-question-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+
+    .qa-num {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      font-weight: 600;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--rounded);
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .qa-question {
+      font-family: var(--font-headline);
+      font-size: 1.15rem;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .qa-hint {
+      background-color: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.94rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .qa-hint strong {
+      color: var(--tertiary);
+    }
+
+    .qa-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .qa-answer {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-size: 0.98rem;
+      line-height: 1.6;
+      display: none;
+    }
+
+    .qa-answer.is-open {
+      display: block;
+    }
+
+    /* Section 5: Grammar Exercise (Imperfect vs Perfect compus) */
+    .grammar-guide {
+      background-color: var(--surface-container);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .guide-col {
+      background-color: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .guide-title {
+      font-family: var(--font-headline);
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .guide-text {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--on-surface);
+    }
+
+    .exercise-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .exercise-card {
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .exercise-prompt {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .exercise-num {
+      font-family: var(--font-label);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--tertiary);
+      margin-right: var(--space-xs);
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 90px;
+      padding: 0 0.45rem;
+      border-bottom: 2px solid var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .options-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .option-btn {
+      min-height: 44px;
+      padding: 0.55rem 1rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+
+    .option-btn.is-correct, .option-btn.is-correct:hover:not(:disabled) {
+      background-color: var(--positive-bg);
+      border-color: var(--positive-border);
+      color: var(--positive-ink);
+    }
+
+    .option-btn.is-try-again, .option-btn.is-try-again:hover:not(:disabled) {
+      background-color: var(--try-again-bg);
+      border-color: var(--try-again-border);
+      color: var(--try-again-ink);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .feedback-box {
+      display: none;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.94rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .feedback-box.is-visible {
+      display: block;
+    }
+
+    .feedback-box.is-positive {
+      background-color: var(--positive-bg);
+      border: 1px solid var(--positive-border);
+      color: var(--positive-ink);
+    }
+
+    .feedback-box.is-try-again {
+      background-color: var(--try-again-bg);
+      border: 1px solid var(--try-again-border);
+      color: var(--try-again-ink);
+    }
+
+    /* Section 6: Final Quiz */
+    .quiz-options-col {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .quiz-option-btn {
+      width: 100%;
+      justify-content: flex-start;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .quiz-letter {
+      font-family: var(--font-label);
+      font-size: 0.82rem;
+      font-weight: 600;
+      width: 26px;
+      height: 26px;
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-btn.is-correct .quiz-letter {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .option-btn.is-try-again .quiz-letter {
+      background-color: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    /* Summary Result Card (Single allowed .is-leaf-highlight card when completed) */
+    .summary-card {
+      margin-top: var(--space-xl);
+      background-color: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .summary-card.is-leaf-highlight {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .stat-tile {
+      background-color: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      display: block;
+    }
+
+    .stat-value {
+      font-family: var(--font-headline);
+      font-size: 1.75rem;
+      font-weight: 600;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Footer */
+    .page-footer {
+      border-top: var(--border-soft);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+
+
+    /* Ora mea de română: titluri Caveat Brush (o singură grosime), restul Nunito */
+    .hero-title,.section-title,.moment-title,.character-name,.vocab-phrase,.guide-title,.gl-panel-word{font-weight:400;letter-spacing:0;overflow-wrap:anywhere;hyphens:auto}
+    .qa-question,.stat-value{font-family:var(--font-body);font-weight:700}
+    .kicker,.moment-box-label,.character-role,.vocab-tag,.journey-strip-label,.stat-label,.exercise-num,.qa-num,.moment-badge,.progress-label-row{font-weight:800}
+    .page-footer p{margin:0 0 var(--space-xs)}
+    .brand-line{font-family:var(--font-headline);font-size:1.4rem;color:var(--primary)}
+
+    /* Glosar clicabil */
+    .gl-word{appearance:none;background:none;border:0;padding:0 1px;margin:0;font:inherit;color:inherit;cursor:pointer;
+      text-decoration:underline dotted #0E6B6B;text-decoration-thickness:1.5px;text-underline-offset:3px;border-radius:3px}
+    .gl-word:hover,.gl-word:focus-visible{background:#FFB997;color:#0F2A2A;outline:none}
+    .gl-hidden .gl-word{text-decoration:none}
+    .gl-toggle{margin-top:var(--space-sm);justify-self:start}
+    .gl-panel{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:80;width:min(92vw,420px);
+      background:#fff;color:#0F2A2A;border:1px solid var(--outline-variant);border-radius:var(--rounded-lg);
+      box-shadow:0 10px 30px rgb(0 0 0 / .18);padding:var(--space-md) var(--space-lg);display:none;gap:6px}
+    .gl-panel.is-open{display:grid}
+    .gl-panel-word{font-family:var(--font-headline);font-size:1.15rem;font-weight:600;margin:0;padding-right:40px}
+    .gl-panel-exp{margin:0;font-size:1.05rem}
+    .gl-panel a{color:#0F2A2A;font-weight:700;font-size:.9rem}
+    .gl-close{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;background:none;font-size:1.4rem;cursor:pointer;color:#0F2A2A}
+
+    @media (max-width: 640px) {
+      .nav-links { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; width: 100%; }
+      .nav-links::-webkit-scrollbar { display: none; }
+      .nav-link { flex-shrink: 0; min-height: 40px; }
+      .study-topbar-inner { gap: 2px; padding-top: 4px; padding-bottom: 6px; }
+      .study-topbar-inner {
+        padding: var(--space-sm) var(--space-md);
+      }
+      .page-grid {
+        padding: var(--space-lg) var(--space-md) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .progress-widget {
+        width: 100%;
+      }
+      .progress-meta {
+        width: 100%;
+      }
+      .vocab-card,
+      .vocab-card-inner {
+        min-height: 245px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .vocab-card-inner {
+        transform: none !important;
+      }
+      .vocab-card.is-flipped .vocab-front {
+        display: none;
+      }
+      .vocab-card.is-flipped .vocab-back {
+        transform: none;
+        position: relative;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="study-topbar" aria-label="Navigare și progres">
+    <div class="study-topbar-inner">
+      <div class="nav-links">
+        <a class="nav-link" href="#cronologie">Cronologie</a>
+        <a class="nav-link" href="#personaje">Personaje</a>
+        <a class="nav-link" href="#vocabular">Vocabular</a>
+        <a class="nav-link" href="#intrebari">Întrebări</a>
+        <a class="nav-link" href="#gramatica">Gramatică</a>
+        <a class="nav-link" href="#verificare">Mini-test</a>
+      </div>
+
+      <div class="progress-widget" aria-live="polite">
+        <div class="progress-meta">
+          <div class="progress-label-row">
+            <span>Progres exerciții</span>
+            <span class="progress-count" id="progress-text">0 / 11 (0%)</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="11" aria-valuenow="0" id="progress-bar-role">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-grid">
+    <header class="hero">
+      <p class="kicker">Ghid interactiv de lectură • Ion Creangă</p>
+      <h1 class="hero-title">Povestea lui Harap-Alb</h1>
+      <p class="hero-lead">
+        Înțelege pas cu pas aventura fiului de crai, descoperă cine îl ajută, învață cuvinte noi din poveste și verifică ce ai înțeles.
+      </p>
+
+      <div class="journey-strip" aria-label="Salt rapid la cele 7 momente">
+        <span class="journey-strip-label">Cele 7 momente ale poveștii</span>
+        <div class="journey-cells">
+          <a class="journey-cell is-start" href="#moment-1" title="Momentul 1: Testul tatălui">M1</a>
+          <a class="journey-cell" href="#moment-2" title="Momentul 2: Capcana Spânului">M2</a>
+          <a class="journey-cell" href="#moment-3" title="Momentul 3: Ursul și Cerbul">M3</a>
+          <a class="journey-cell" href="#moment-4" title="Momentul 4: Prietenii fantastici">M4</a>
+          <a class="journey-cell" href="#moment-5" title="Momentul 5: Împăratul Roș">M5</a>
+          <a class="journey-cell" href="#moment-6" title="Momentul 6: Întrecerea cu turturica">M6</a>
+          <a class="journey-cell is-end" href="#moment-7" title="Momentul 7: Adevărul și nunta">M7</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECȚIUNEA 1: CRONOLOGIA ACȚIUNII -->
+    <section id="cronologie" aria-labelledby="title-cronologie">
+      <div class="section-header">
+        <p class="kicker">Firul poveștii</p>
+        <h2 class="section-title" id="title-cronologie">Cronologia acțiunii: cele 7 momente-cheie</h2>
+        <p class="section-subtitle">
+          Citește pe scurt ce se întâmplă în fiecare etapă a călătoriei. Apasă pe cuvintele subliniate ca să vezi un sinonim.
+        </p>
+        <button type="button" class="btn-secondary gl-toggle" id="gl-toggle" aria-pressed="true" onclick="toggleGlossaryMarks()">Cuvinte explicate: vizibile</button>
+      </div>
+
+      <div class="moments-list" id="moments-container"></div>
+    </section>
+
+    <!-- SECȚIUNEA 2: PERSONAJELE -->
+    <section id="personaje" aria-labelledby="title-personaje">
+      <div class="section-header">
+        <p class="kicker">Cine este cine</p>
+        <h2 class="section-title" id="title-personaje">Personajele poveștii</h2>
+        <p class="section-subtitle">
+          Filtrează personajele după rolul lor în poveste ca să reții ușor cine îl ajută și cine îi pune piedici lui Harap-Alb.
+        </p>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="Filtrează personajele">
+        <button type="button" class="filter-btn is-active" onclick="filterCharacters('all', this)">Toate personajele</button>
+        <button type="button" class="filter-btn" onclick="filterCharacters('erou', this)">Eroul și ajutoarele lui</button>
+        <button type="button" class="filter-btn" onclick="filterCharacters('familie', this)">Familia eroului</button>
+        <button type="button" class="filter-btn" onclick="filterCharacters('piedici', this)">Cei care pun piedici</button>
+        <button type="button" class="filter-btn" onclick="filterCharacters('prieteni', this)">Prietenii de drum</button>
+      </div>
+
+      <div class="card-grid" id="characters-grid"></div>
+    </section>
+
+    <!-- SECȚIUNEA 3: CARTONAȘE DE VOCABULAR -->
+    <section id="vocabular" aria-labelledby="title-vocabular">
+      <div class="section-header">
+        <p class="kicker">Limba poveștilor lui Ion Creangă</p>
+        <h2 class="section-title" id="title-vocabular">Cartonașe de vocabular</h2>
+        <p class="section-subtitle">
+          Numele ajutoarelor spun ce pot face ele. Apasă pe fiecare cartonaș ca să vezi baza cuvântului sau un sinonim și un exemplu.
+        </p>
+      </div>
+
+      <div class="vocab-toolbar">
+        <span class="journey-strip-label">8 nume și cuvinte din poveste</span>
+        <button type="button" class="btn-secondary" onclick="resetAllVocabCards()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          Întoarce toate cartonașele
+        </button>
+      </div>
+
+      <div class="vocab-grid" id="vocab-grid"></div>
+    </section>
+
+    <!-- SECȚIUNEA 4: 6 ÎNTREBĂRI DE ÎNȚELEGERE -->
+    <section id="intrebari" aria-labelledby="title-intrebari">
+      <div class="section-header">
+        <p class="kicker">Verifică dacă ai înțeles</p>
+        <h2 class="section-title" id="title-intrebari">6 întrebări de înțelegere</h2>
+        <p class="section-subtitle">
+          Citește indiciul, formulează răspunsul în minte sau cu voce tare, apoi apasă butonul „Arată răspunsul” ca să verifici ideea principală.
+        </p>
+      </div>
+
+      <div class="qa-list" id="qa-list"></div>
+    </section>
+
+    <!-- SECȚIUNEA 5: EXERCIȚIU GRAMATICAL -->
+    <section id="gramatica" aria-labelledby="title-gramatica">
+      <div class="section-header">
+        <p class="kicker">Exercițiu de limbă română</p>
+        <h2 class="section-title" id="title-gramatica">Imperfect vs. Perfect compus în poveste</h2>
+        <p class="section-subtitle">
+          Alege forma corectă a verbului pentru fiecare propoziție din povestea lui Harap-Alb. Fiecare răspuns corect îți crește bara de progres!
+        </p>
+      </div>
+
+      <div class="grammar-guide">
+        <div class="guide-col">
+          <h3 class="guide-title">Imperfectul (plângea, mergeau, era)</h3>
+          <p class="guide-text">
+            Arată o acțiune în desfășurare în trecut, o descriere, o stare sau un obicei care se repeta (de exemplu: <em>în timp ce mergea</em>, <em>pe atunci tremura</em>).
+          </p>
+        </div>
+        <div class="guide-col">
+          <h3 class="guide-title">Perfectul compus (a plâns, au mers, a închis)</h3>
+          <p class="guide-text">
+            Arată un eveniment clar, terminat, o acțiune bruscă sau un pas nou care face povestea să meargă mai departe (de exemplu: <em>deodată a închis</em>, <em>la final a spus</em>).
+          </p>
+        </div>
+      </div>
+
+      <div class="exercise-list" id="grammar-list"></div>
+    </section>
+
+    <!-- SECȚIUNEA 6: VERIFICARE FINALĂ (MINI-TEST) -->
+    <section id="verificare" aria-labelledby="title-verificare">
+      <div class="section-header">
+        <p class="kicker">Verificare finală</p>
+        <h2 class="section-title" id="title-verificare">Mini-test despre acțiune și personaje</h2>
+        <p class="section-subtitle">
+          Răspunde la cele 5 întrebări de mai jos. Dacă nu nimerești din prima, poți încerca din nou până găsești varianta corectă!
+        </p>
+      </div>
+
+      <div class="exercise-list" id="quiz-list"></div>
+
+      <div class="summary-card" id="summary-card">
+        <h3 class="moment-title" id="summary-heading">Rezultatul tău la exerciții</h3>
+        <p class="moment-summary" id="summary-message">
+          Rezolvă cele 6 propoziții de gramatică și cele 5 întrebări din mini-test ca să ajungi la 100%.
+        </p>
+
+        <div class="summary-stats">
+          <div class="stat-tile">
+            <span class="stat-label">Gramatică</span>
+            <span class="stat-value" id="stat-grammar">0 / 6</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Mini-test acțiune</span>
+            <span class="stat-value" id="stat-quiz">0 / 5</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Progres total</span>
+            <span class="stat-value" id="stat-total">0%</span>
+          </div>
+        </div>
+
+        <div>
+          <button type="button" class="btn-secondary" onclick="resetExercises()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            Reia exercițiile de la zero
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <p>
+        Material realizat pe baza basmului „Povestea lui Harap-Alb” de Ion Creangă (publicat în revista Convorbiri literare, 1877) și pe o adaptare în limbaj actual.
+      </p>
+      <p class="brand-line">© Ora mea de română. Pentru elevi maghiari.</p>
+    </footer>
+  </main>
+
+  <div class="gl-panel" id="gl-panel" role="dialog" aria-live="polite" aria-label="Explicația cuvântului">
+    <button type="button" class="gl-close" onclick="closeGlossary()" aria-label="Închide">×</button>
+    <p class="gl-panel-word" id="gl-panel-word"></p>
+    <p class="gl-panel-exp" id="gl-panel-exp"></p>
+    <a id="gl-panel-dex" href="#" target="_blank" rel="noopener">Vezi pe dexonline.ro</a>
+  </div>
+
+  <script>
+    const TOTAL_SCORE_ITEMS = 11;
+
+    const momentsData = [
+      {
+        num: 1,
+        title: `Testul tatălui și plecarea la drum`,
+        summary: `Împăratul Verde este bătrân și are doar fete. El îi scrie fratelui său, ⟦craiul|regele|crai⟧: vrea un ⟦nepot|fiu de frate|nepot⟧ ⟦vrednic|capabil|vrednic⟧, ca să-i lase ⟦tronul|conducerea|tron⟧. Craiul se îmbracă în piele de urs și se ascunde sub un pod. Primii doi fii ⟦se sperie|se tem|speria⟧ și se întorc acasă. ⟦Mezinul|fiul cel mic|mezin⟧ îi dă ⟦un ban|o monedă|ban⟧ unei bătrâne. Bătrâna ⟦îl sfătuiește|îi spune|sfătui⟧ să ia calul, hainele și armele tatălui. Mezinul alege calul slab care mănâncă ⟦jăratic|cărbuni aprinși|jăratic⟧. La pod, el nu se sperie. Tatăl ⟦îl îmbrățișează|îl strânge în brațe|îmbrățișa⟧ și îi dă pielea de urs. Îi spune ⟦să se ferească de|să stea departe de|feri⟧ omul roș și ⟦mai ales|în special|ales⟧ de omul ⟦spân|fără barbă|spân⟧.`,
+        help: `Sfânta Duminică îi spune ce haine, arme și cal să ceară. Calul năzdrăvan prinde puteri din jăratic și îl ajută.`,
+        lesson: `Nu judecăm oamenii după haine. Bunătatea mezinului față de o bătrână săracă îi aduce ajutor.`
+      },
+      {
+        num: 2,
+        title: `Capcana Spânului și jurământul de la fântână`,
+        summary: `În drum, mezinul ⟦se rătăcește|nu mai găsește drumul|rătăci⟧ într-o pădure. Un om spân vrea să-i fie ⟦slugă|servitor|slugă⟧. Mezinul ⟦îl refuză|nu-l acceptă|refuza⟧ de două ori. A treia oară, Spânul apare ⟦schimbat|altfel|schimba⟧, iar mezinul ⟦îl primește|îl acceptă|primi⟧. Ajung la o fântână. Spânul ⟦îl convinge|îl face|convinge⟧ pe mezin să coboare în fântână și închide capacul. Ca să scape, mezinul ⟦jură pe paloș|promite pe sabie|paloș⟧: el va fi sluga, iar Spânul va fi ⟦stăpânul|șeful|stăpân⟧. ⟦Jurământul|promisiunea|jurământ⟧ durează „până va muri și ⟦va învia|va trăi din nou|învia⟧”. De acum, numele lui este Harap-Alb.`,
+        help: `Aici, tânărul este singur. El face o greșeală: uită sfatul tatălui. Calul năzdrăvan rămâne totuși lângă el.`,
+        lesson: `Nu avem încredere prea repede într-un străin. Dar cuvântul dat trebuie respectat.`
+      },
+      {
+        num: 3,
+        title: `Grădina Ursului și Pădurea Cerbului`,
+        summary: `⟦La palat|la casa împăratului|palat⟧, Spânul spune că el este nepotul împăratului. Vrea să scape de Harap-Alb și îi dă ⟦probe|încercări|probă⟧ grele. Întâi, Harap-Alb trebuie să aducă ⟦sălăți|salate|salată⟧ din Grădina Ursului. Apoi trebuie să aducă pielea și capul unui ⟦cerb|animal cu coarne|cerb⟧. Pielea cerbului are pietre scumpe, iar privirea lui omoară. Harap-Alb ascultă sfaturile și se întoarce viu de fiecare dată.`,
+        help: `Calul îl duce la Sfânta Duminică. Ea adoarme ursul cu o băutură specială. Pentru cerb, îi dă o mască și o sabie, iar Harap-Alb stă ascuns într-o groapă.`,
+        lesson: `Curajul singur nu ajunge. Răbdarea și un sfat bun salvează viața.`
+      },
+      {
+        num: 4,
+        title: `Faptele bune și prietenii neobișnuiți`,
+        summary: `Spânul îl trimite pe Harap-Alb să o aducă pe fata Împăratului Roș. Pe drum, Harap-Alb vede o nuntă de furnici pe un pod. Trece prin apă, ca să nu le ⟦strivească|calce|strivi⟧. Apoi face ⟦un stup|o căsuță|stup⟧ pentru niște albine. Mai departe, întâlnește cinci ⟦tovarăși|prieteni|tovarăș⟧ ⟦ciudați|neobișnuiți|ciudat⟧: Gerilă, Flămânzilă, Setilă, Ochilă și Păsări-Lăți-Lungilă. Harap-Alb îi primește cu prietenie.`,
+        help: `Crăiasa furnicilor și crăiasa albinelor îi dau câte o aripă, ca să le cheme când are nevoie. Cei cinci tovarăși merg cu el.`,
+        lesson: `Grija față de ființele mici și prietenia cu cei diferiți te ajută la greu.`
+      },
+      {
+        num: 5,
+        title: `Încercările de la curtea Împăratului Roș`,
+        summary: `Împăratul Roș nu vrea să-și dea fata. Le dă ⟦pețitorilor|celor care cer fata|pețitor⟧ cinci probe grele. Întâi, îi închide într-o casă de ⟦aramă|metal roșu|aramă⟧ foarte fierbinte. Apoi le dă foarte multă mâncare și băutură. A treia probă: trebuie să aleagă ⟦macul|semințele mici|mac⟧ din nisip într-o noapte. A patra: trebuie ⟦să păzească|să nu piardă|păzi⟧ fata, care ⟦se transformă în|devine|transforma⟧ pasăre. A cincea: trebuie ⟦să recunoască|să găsească|recunoaște⟧ fata adevărată dintre două fete la fel. Harap-Alb trece toate probele.`,
+        help: `Gerilă răcește casa de aramă. Flămânzilă mănâncă, iar Setilă bea tot. Furnicile aleg macul. Ochilă și Păsări-Lăți-Lungilă prind fata. Crăiasa albinelor arată fata adevărată.`,
+        lesson: `O echipă unită, în care fiecare are un talent, rezolvă probleme foarte grele.`
+      },
+      {
+        num: 6,
+        title: `Întrecerea cu turturica și drumul spre casă`,
+        summary: `Fata Împăratului Roș pune o ultimă ⟦condiție|cerere|condiție⟧. Calul lui Harap-Alb și ⟦turturica|pasărea|turturică⟧ ei trebuie să zboare unde ⟦se bat munții în capete|munții se lovesc unul de altul|bate⟧. Acolo trebuie să ia trei ⟦smicele|crenguțe|smicea⟧ de măr dulce, ⟦apă vie|apă care dă viață|apă⟧ și ⟦apă moartă|apă care vindecă rănile|apă⟧. La întoarcere, calul ⟦o ajunge din urmă|o prinde|ajunge⟧ pe turturică și îi ia smicelele și apa. Pe drum spre casă, Harap-Alb și fata ⟦se îndrăgostesc|încep să se iubească|îndrăgosti⟧. Harap-Alb suferă, pentru că jurământul ⟦îl leagă de|îl obligă să-l asculte pe|lega⟧ Spân.`,
+        help: `Calul năzdrăvan o ajunge din urmă pe turturică și îi ia apa vie, apa moartă și smicelele de măr.`,
+        lesson: `Chiar și când iubește, Harap-Alb își respectă jurământul.`
+      },
+      {
+        num: 7,
+        title: `Adevărul iese la lumină, învierea și nunta`,
+        summary: `Ajung la palatul Împăratului Verde. Fata spune tuturor adevărul: Harap-Alb este nepotul adevărat, iar Spânul ⟦a mințit|nu a spus adevărul|minți⟧. Spânul ⟦se înfurie|se supără tare|înfuria⟧ și îi taie capul lui Harap-Alb. Atunci calul îl ridică pe Spân până la cer și îl aruncă jos. Spânul ⟦se face praf și pulbere|dispare complet|pulbere⟧. Fata pune capul lui Harap-Alb la loc. Ea folosește smicelele de măr, apa moartă și apa vie, iar Harap-Alb învie. Acum jurământul s-a terminat. Harap-Alb se căsătorește cu fata și devine împărat.`,
+        help: `Fata spune adevărul și îl aduce înapoi la viață pe Harap-Alb. Calul îl pedepsește pe Spân.`,
+        lesson: `Adevărul și bunătatea înving minciuna. Cine trece cu demnitate prin încercări merită să conducă.`
+      }
+    ];
+
+    const charactersData = [
+      {
+        name: `Harap-Alb (mezinul craiului)`,
+        role: `Eroul poveștii`,
+        category: `erou`,
+        desc: `La început este tânăr și fără experiență. Prin bunătate, răbdare și curaj devine un conducător bun.`
+      },
+      {
+        name: `Calul năzdrăvan`,
+        role: `Tovarășul credincios`,
+        category: `erou`,
+        desc: `La început pare un cal slab și bătrân. După ce mănâncă jăratic, prinde puteri, vorbește, zboară și îl apără pe erou.`
+      },
+      {
+        name: `Sfânta Duminică`,
+        role: `Sfătuitoarea înțeleaptă`,
+        category: `erou`,
+        desc: `Apare întâi ca o bătrână săracă. Îl ajută cu sfaturi și obiecte magice la probele cu ursul și cu cerbul.`
+      },
+      {
+        name: `Craiul`,
+        role: `Tatăl eroului`,
+        category: `familie`,
+        desc: `Se îmbracă în piele de urs ca să vadă care dintre fii are curaj. Îi dă mezinului un sfat important.`
+      },
+      {
+        name: `Împăratul Verde`,
+        role: `Unchiul eroului`,
+        category: `familie`,
+        desc: `Fratele craiului. Are doar fete, așa că vrea un nepot vrednic, ca să-i lase împărăția.`
+      },
+      {
+        name: `Spânul`,
+        role: `Răufăcătorul viclean`,
+        category: `piedici`,
+        desc: `Îl păcălește pe tânăr la fântână, îi ia locul și îi dă probe grele. La final este pedepsit.`
+      },
+      {
+        name: `Împăratul Roș`,
+        role: `Împăratul aspru`,
+        category: `piedici`,
+        desc: `Nu vrea să-și dea fata. Le dă pețitorilor cinci probe periculoase.`
+      },
+      {
+        name: `Fata Împăratului Roș`,
+        role: `Prințesa cu puteri magice`,
+        category: `prieteni`,
+        desc: `Este isteață și hotărâtă. La palat spune adevărul și îl aduce înapoi la viață pe Harap-Alb.`
+      },
+      {
+        name: `Gerilă, Flămânzilă și Setilă`,
+        role: `Trei tovarăși cu puteri`,
+        category: `prieteni`,
+        desc: `Gerilă face ger în casa de aramă. Flămânzilă mănâncă foarte mult, iar Setilă bea foarte mult.`
+      },
+      {
+        name: `Ochilă și Păsări-Lăți-Lungilă`,
+        role: `Doi tovarăși cu puteri`,
+        category: `prieteni`,
+        desc: `Ochilă vede orice lucru ascuns. Păsări-Lăți-Lungilă se întinde până la cer și prinde fata prefăcută în pasăre.`
+      },
+      {
+        name: `Crăiasa furnicilor și crăiasa albinelor`,
+        role: `Ajutoarele din natură`,
+        category: `prieteni`,
+        desc: `Îl ajută pe Harap-Alb pentru că a fost bun cu ele. Furnicile aleg macul, iar albina arată fata adevărată.`
+      }
+    ];
+
+    const vocabData = [
+      { front: `Nume din poveste`, back: `Baza cuvântului`, phrase: `Gerilă`, meaning: `ger (frig puternic)`, example: `Gerilă face ger în casa de aramă.` },
+      { front: `Nume din poveste`, back: `Baza cuvântului`, phrase: `Flămânzilă`, meaning: `flămând (cu foame mare)`, example: `Flămânzilă mănâncă toată mâncarea.` },
+      { front: `Nume din poveste`, back: `Baza cuvântului`, phrase: `Setilă`, meaning: `sete`, example: `Setilă bea tot vinul.` },
+      { front: `Nume din poveste`, back: `Baza cuvântului`, phrase: `Ochilă`, meaning: `ochi`, example: `Ochilă vede orice lucru ascuns.` },
+      { front: `Nume din poveste`, back: `Baza cuvântului`, phrase: `Păsări-Lăți-Lungilă`, meaning: `păsări + lat + lung`, example: `Păsări-Lăți-Lungilă se lungește până la cer.` },
+      { front: `Nume din poveste`, back: `Baza cuvântului`, phrase: `Harap-Alb`, meaning: `harap (slugă) + alb`, example: `Spânul îi dă tânărului numele Harap-Alb.` },
+      { front: `Cuvânt din poveste`, back: `Sinonim`, phrase: `gloabă`, meaning: `cal slab și bătrân`, example: `Calul fermecat arăta ca o gloabă.` },
+      { front: `Cuvânt din poveste`, back: `Sinonim`, phrase: `năzdrăvan`, meaning: `fermecat`, example: `Calul năzdrăvan poate vorbi și zbura.` }
+    ];
+
+    const qaData = [
+      {
+        q: `De ce reușește fiul cel mic să treacă testul de la pod, iar frații lui nu?`,
+        hint: `Gândește-te la bătrâna din grădină și la calul pe care îl alege.`,
+        answer: `Frații mai mari se sperie de urs și fug. Mezinul o ajută pe bătrână cu un ban. Ea îi dă un sfat bun: să ia calul, hainele și armele tatălui. Cu acest cal și cu mult curaj, mezinul nu fuge de urs.`
+      },
+      {
+        q: `Ce înseamnă jurământul „până va muri și va învia”? De ce este Harap-Alb liber la final?`,
+        hint: `Amintește-ți ce face Spânul la palat și cum îl ajută fata Împăratului Roș.`,
+        answer: `Spânul îl obligă pe tânăr să fie sluga lui „până va muri și va învia”. Asta înseamnă „pentru totdeauna”, pentru că un om nu poate muri și apoi învia. La final, Spânul îi taie capul lui Harap-Alb, deci Harap-Alb moare. Fata îl învie cu smicelele de măr, cu apa moartă și cu apa vie. Așa, condiția jurământului s-a îndeplinit, iar Harap-Alb este liber.`
+      },
+      {
+        q: `Cum scapă Harap-Alb cu viață în Pădurea Cerbului?`,
+        hint: `Privirea cerbului omoară. Ce sfat primește de la Sfânta Duminică?`,
+        answer: `Sfânta Duminică îl învață să stea ascuns într-o groapă. Când vine cerbul, Harap-Alb îi taie capul cu sabia. Capul îl strigă, dar Harap-Alb nu iese și nu se uită la el. Așa scapă de privirea care omoară.`
+      },
+      {
+        q: `De ce îl ajută furnicile, albinele și cei cinci tovarăși?`,
+        hint: `Cum s-a purtat Harap-Alb cu ei pe drum?`,
+        answer: `Pentru că Harap-Alb a fost bun cu ei. A trecut prin apă, ca să nu strivească furnicile. A făcut un stup pentru albine. Nu a râs de cei cinci tovarăși ciudați, ci i-a primit cu prietenie.`
+      },
+      {
+        q: `Cum câștigă calul întrecerea cu turturica?`,
+        hint: `Unde zboară cele două animale și ce se întâmplă la întoarcere?`,
+        answer: `Calul și turturica zboară unde se bat munții în capete. Acolo iau trei smicele de măr dulce, apă vie și apă moartă. La întoarcere, calul o ajunge din urmă pe turturică și îi ia smicelele și apa.`
+      },
+      {
+        q: `De ce îl ajută probele Spânului pe Harap-Alb, fără ca Spânul să vrea?`,
+        hint: `Compară mezinul de la început cu Harap-Alb de la final.`,
+        answer: `La început, mezinul este naiv și se sperie ușor. În probele grele, el învață să fie răbdător, să asculte sfaturi, să aibă curaj și să lucreze în echipă. La final, este pregătit să fie împărat.`
+      }
+    ];
+
+    const grammarData = [
+      {
+        id: `g1`,
+        before: `În timp ce mezinul`,
+        after: `supărat în grădină, o bătrână s-a apropiat de el.`,
+        options: [`stătea`, `a stat`, `stă`],
+        correct: 0,
+        explanation: `Corect! „Stătea” este la imperfect: arată o acțiune în desfășurare, în timpul căreia apare bătrâna.`
+      },
+      {
+        id: `g2`,
+        before: `Deodată, Spânul`,
+        after: `capacul fântânii și l-a lăsat pe tânăr înăuntru.`,
+        options: [`închidea`, `a închis`, `închide`],
+        correct: 1,
+        explanation: `Bravo! „A închis” este la perfect compus: arată o acțiune bruscă, terminată într-o clipă.`
+      },
+      {
+        id: `g3`,
+        before: `Pe atunci, Gerilă`,
+        after: `de frig chiar și lângă un foc mare.`,
+        options: [`a tremurat`, `tremură`, `tremura`],
+        correct: 2,
+        explanation: `Foarte bine! „Tremura” este la imperfect: descrie o stare obișnuită a personajului în trecut.`
+      },
+      {
+        id: `g4`,
+        before: `Pe când Harap-Alb și tovarășii lui`,
+        after: `în casa de aramă, Gerilă a suflat și a făcut ger.`,
+        options: [`stăteau`, `au stat`, `stau`],
+        correct: 0,
+        explanation: `Exact! „Pe când” arată o acțiune în desfășurare, deci folosim imperfectul: „stăteau”.`
+      },
+      {
+        id: `g5`,
+        before: `La palat, fata Împăratului Roș`,
+        after: `tuturor adevărul despre Harap-Alb.`,
+        options: [`spunea`, `a spus`, `spune`],
+        correct: 1,
+        explanation: `Corect! „A spus” este la perfect compus: marchează un moment clar și important din final.`
+      },
+      {
+        id: `g6`,
+        before: `În timp ce Harap-Alb`,
+        after: `spre Împăratul Roș, a văzut o nuntă de furnici pe un pod.`,
+        options: [`a mers`, `merge`, `mergea`],
+        correct: 2,
+        explanation: `Excelent! „Mergea” este la imperfect: arată drumul în desfășurare, în timpul căruia vede furnicile.`
+      }
+    ];
+
+    const quizData = [
+      {
+        id: `q1`,
+        question: `Cum recunoaște mezinul calul fermecat din grajdul tatălui?`,
+        options: [
+          `Este cel mai mare și mai frumos cal alb din grajd.`,
+          `Este singurul cal slab care vine să mănânce din tava cu jăratic.`,
+          `Îi spune numele lui din prima clipă.`
+        ],
+        correct: 1,
+        correctMsg: `Corect! Calul arată ca o gloabă, dar mănâncă jăratic de trei ori și devine un cal fermecat.`,
+        hintMsg: `Aproape! Mai încearcă! Amintește-ți ce duce mezinul pe o tavă în grajd.`
+      },
+      {
+        id: `q2`,
+        question: `Ce sfat important îi dă tatăl fiului la plecare?`,
+        options: [
+          `Să se ferească de omul roș și mai ales de omul spân.`,
+          `Să nu vorbească niciodată cu bătrânele de pe drum.`,
+          `Să nu ia niciun prieten cu el până la palatul unchiului.`
+        ],
+        correct: 0,
+        correctMsg: `Foarte bine! Pentru că uită acest sfat în pădure, tânărul cade în capcana Spânului.`,
+        hintMsg: `Aproape! Mai încearcă! Gândește-te la cele două feluri de oameni despre care vorbește tatăl.`
+      },
+      {
+        id: `q3`,
+        question: `Cine îl ajută pe Harap-Alb să aleagă macul din nisip?`,
+        options: [
+          `Gerilă și Setilă, cu puterile lor.`,
+          `Crăiasa albinelor, cu roiul ei.`,
+          `Furnicile, chemate cu aripa dăruită de crăiasa lor.`
+        ],
+        correct: 2,
+        correctMsg: `Exact! Harap-Alb aprinde aripa de furnică, iar furnicile aleg macul peste noapte.`,
+        hintMsg: `Aproape! Mai încearcă! Pe cine a ajutat Harap-Alb când a trecut prin apă?`
+      },
+      {
+        id: `q4`,
+        question: `Cum o recunoaște Harap-Alb pe fata adevărată a Împăratului Roș?`,
+        options: [
+          `După culoarea rochiei ei.`,
+          `Crăiasa albinelor se așază pe obrazul fetei adevărate.`,
+          `Ochilă citește numele fetei în palma ei.`
+        ],
+        correct: 1,
+        correctMsg: `Corect! Cele două fete arată la fel, dar crăiasa albinelor o arată pe cea adevărată.`,
+        hintMsg: `Aproape! Mai încearcă! Gândește-te la a doua aripă pe care o are Harap-Alb.`
+      },
+      {
+        id: `q5`,
+        question: `Ce se întâmplă după ce Spânul îi taie capul lui Harap-Alb?`,
+        options: [
+          `Calul îl pedepsește pe Spân, iar fata îl învie pe Harap-Alb cu smicele de măr, apă moartă și apă vie.`,
+          `Sfânta Duminică oprește sabia Spânului.`,
+          `Cei cinci tovarăși îl duc pe Harap-Alb înapoi la tatăl lui.`
+        ],
+        correct: 0,
+        correctMsg: `Bravo! Așa se termină jurământul, Spânul este pedepsit, iar Harap-Alb devine împărat.`,
+        hintMsg: `Aproape! Mai încearcă! La ce folosesc apa vie, apa moartă și smicelele de măr?`
+      }
+    ];
+
+    // State tracking: progress grows ONLY on correct answers in Grammar (6) + Final Quiz (5) = 11
+    const solvedGrammar = {};
+    const solvedQuiz = {};
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function renderGlossed(text) {
+      const re = /⟦([^|⟧]+)\|([^|⟧]+)\|([^⟧]+)⟧/g;
+      let out = ``, last = 0, m;
+      while ((m = re.exec(text)) !== null) {
+        out += escapeHtml(text.slice(last, m.index));
+        out += `<button type="button" class="gl-word" data-exp="${escapeHtml(m[2])}" data-dex="${escapeHtml(m[3])}" onclick="openGlossary(this)">${escapeHtml(m[1])}</button>`;
+        last = re.lastIndex;
+      }
+      return out + escapeHtml(text.slice(last));
+    }
+
+    function openGlossary(btn) {
+      document.getElementById(`gl-panel-word`).textContent = btn.textContent;
+      document.getElementById(`gl-panel-exp`).textContent = btn.dataset.exp;
+      document.getElementById(`gl-panel-dex`).href = `https://dexonline.ro/definitie/` + encodeURIComponent(btn.dataset.dex);
+      document.getElementById(`gl-panel`).classList.add(`is-open`);
+    }
+
+    function closeGlossary() {
+      document.getElementById(`gl-panel`).classList.remove(`is-open`);
+    }
+
+    function toggleGlossaryMarks() {
+      const sec = document.getElementById(`cronologie`);
+      const btn = document.getElementById(`gl-toggle`);
+      const hidden = sec.classList.toggle(`gl-hidden`);
+      btn.textContent = hidden ? `Cuvinte explicate: ascunse` : `Cuvinte explicate: vizibile`;
+      btn.setAttribute(`aria-pressed`, hidden ? `false` : `true`);
+    }
+
+    document.addEventListener(`keydown`, function (e) { if (e.key === `Escape`) closeGlossary(); });
+    document.addEventListener(`click`, function (e) {
+      if (!e.target.closest(`.gl-word`) && !e.target.closest(`#gl-panel`)) closeGlossary();
+    });
+
+    function renderMoments() {
+      const container = document.getElementById(`moments-container`);
+      if (!container) return;
+
+      container.innerHTML = momentsData.map(function (m) {
+        return `
+          <article class="moment-card" id="moment-${m.num}">
+            <div class="moment-header">
+              <span class="moment-badge">Momentul ${m.num}</span>
+              <h3 class="moment-title">${escapeHtml(m.title)}</h3>
+            </div>
+            <p class="moment-summary">${renderGlossed(m.summary)}</p>
+            <div class="moment-details-grid">
+              <div class="moment-box moment-box--help">
+                <h4 class="moment-box-label">Cine îl ajută pe erou</h4>
+                <p>${escapeHtml(m.help)}</p>
+              </div>
+              <div class="moment-box moment-box--lesson">
+                <h4 class="moment-box-label">Ce învățăm din episod</h4>
+                <p>${escapeHtml(m.lesson)}</p>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function renderCharacters() {
+      const grid = document.getElementById(`characters-grid`);
+      if (!grid) return;
+
+      grid.innerHTML = charactersData.map(function (c) {
+        return `
+          <article class="character-card" data-category="${escapeHtml(c.category)}">
+            <span class="character-role">${escapeHtml(c.role)}</span>
+            <h3 class="character-name">${escapeHtml(c.name)}</h3>
+            <p class="character-desc">${escapeHtml(c.desc)}</p>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function filterCharacters(category, btn) {
+      const buttons = document.querySelectorAll(`.filter-btn`);
+      buttons.forEach(function (b) {
+        b.classList.remove(`is-active`);
+      });
+      if (btn) btn.classList.add(`is-active`);
+
+      const cards = document.querySelectorAll(`.character-card`);
+      cards.forEach(function (card) {
+        if (category === `all` || card.dataset.category === category) {
+          card.classList.remove(`is-hidden`);
+        } else {
+          card.classList.add(`is-hidden`);
+        }
+      });
+    }
+
+    function renderVocab() {
+      const grid = document.getElementById(`vocab-grid`);
+      if (!grid) return;
+
+      grid.innerHTML = vocabData.map(function (v, idx) {
+        return `
+          <button type="button" class="vocab-card" aria-pressed="false" onclick="toggleVocabCard(this)" id="vocab-${idx}">
+            <div class="vocab-card-inner">
+              <div class="vocab-face vocab-front">
+                <span class="vocab-tag">${escapeHtml(v.front)}</span>
+                <p class="vocab-phrase">${escapeHtml(v.phrase)}</p>
+                <span class="vocab-hint-row">
+                  <span>Apasă pentru explicație</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 1l4 4-4 4"></path>
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                    <path d="M7 23l-4-4 4-4"></path>
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                  </svg>
+                </span>
+              </div>
+              <div class="vocab-face vocab-back">
+                <span class="vocab-tag">${escapeHtml(v.back)}</span>
+                <p class="vocab-meaning">${escapeHtml(v.meaning)}</p>
+                <p class="vocab-example"><strong>Exemplu:</strong> ${escapeHtml(v.example)}</p>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function toggleVocabCard(cardEl) {
+      if (!cardEl) return;
+      const flipped = cardEl.classList.toggle(`is-flipped`);
+      cardEl.setAttribute(`aria-pressed`, flipped ? `true` : `false`);
+    }
+
+    function resetAllVocabCards() {
+      const cards = document.querySelectorAll(`.vocab-card`);
+      cards.forEach(function (card) {
+        card.classList.remove(`is-flipped`);
+        card.setAttribute(`aria-pressed`, `false`);
+      });
+    }
+
+    function renderQA() {
+      const list = document.getElementById(`qa-list`);
+      if (!list) return;
+
+      list.innerHTML = qaData.map(function (item, idx) {
+        return `
+          <article class="qa-card">
+            <div class="qa-question-row">
+              <span class="qa-num">${idx + 1}</span>
+              <h3 class="qa-question">${escapeHtml(item.q)}</h3>
+            </div>
+            <p class="qa-hint"><strong>Indiciu:</strong> ${escapeHtml(item.hint)}</p>
+            <div class="qa-actions">
+              <button type="button" class="btn-secondary" aria-expanded="false" aria-controls="qa-ans-${idx}" onclick="toggleAnswer(${idx}, this)">
+                Arată răspunsul
+              </button>
+            </div>
+            <div class="qa-answer" id="qa-ans-${idx}">
+              <strong>Răspuns:</strong> ${escapeHtml(item.answer)}
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function toggleAnswer(idx, btn) {
+      const ansEl = document.getElementById(`qa-ans-${idx}`);
+      if (!ansEl || !btn) return;
+      const isOpen = ansEl.classList.toggle(`is-open`);
+      btn.setAttribute(`aria-expanded`, isOpen ? `true` : `false`);
+      btn.textContent = isOpen ? `Ascunde răspunsul` : `Arată răspunsul`;
+    }
+
+    function renderGrammar() {
+      const list = document.getElementById(`grammar-list`);
+      if (!list) return;
+
+      list.innerHTML = grammarData.map(function (item, idx) {
+        const optsHtml = item.options.map(function (opt, oIdx) {
+          return `
+            <button type="button" class="option-btn" id="g-${item.id}-opt-${oIdx}" onclick="checkGrammar('${item.id}', ${oIdx})">
+              ${escapeHtml(opt)}
+            </button>
+          `;
+        }).join(``);
+
+        return `
+          <article class="exercise-card" id="card-${item.id}">
+            <p class="exercise-prompt">
+              <span class="exercise-num">${idx + 1}.</span>
+              ${escapeHtml(item.before)}
+              <span class="blank-slot" id="blank-${item.id}">______</span>
+              ${escapeHtml(item.after)}
+            </p>
+            <div class="options-row">
+              ${optsHtml}
+            </div>
+            <div class="feedback-box" id="fb-${item.id}" aria-live="polite"></div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function checkGrammar(itemId, chosenIdx) {
+      const item = grammarData.find(function (g) { return g.id === itemId; });
+      if (!item) return;
+
+      const fb = document.getElementById(`fb-${itemId}`);
+      const blank = document.getElementById(`blank-${itemId}`);
+      const chosenBtn = document.getElementById(`g-${itemId}-opt-${chosenIdx}`);
+      if (!fb || !blank || !chosenBtn) return;
+
+      if (chosenIdx === item.correct) {
+        blank.textContent = item.options[chosenIdx];
+        item.options.forEach(function (_, oIdx) {
+          const btn = document.getElementById(`g-${itemId}-opt-${oIdx}`);
+          if (!btn) return;
+          btn.disabled = true;
+          btn.classList.remove(`is-try-again`);
+          if (oIdx === item.correct) {
+            btn.classList.add(`is-correct`);
+          }
+        });
+        fb.className = `feedback-box is-visible is-positive`;
+        fb.textContent = item.explanation;
+        solvedGrammar[itemId] = true;
+        updateProgress();
+      } else {
+        chosenBtn.classList.add(`is-try-again`);
+        fb.className = `feedback-box is-visible is-try-again`;
+        fb.textContent = `Aproape! Mai încearcă! Gândește-te dacă acțiunea este în desfășurare (imperfect) sau este un moment terminat (perfect compus).`;
+      }
+    }
+
+    function renderQuiz() {
+      const list = document.getElementById(`quiz-list`);
+      if (!list) return;
+
+      const letters = [`A`, `B`, `C`];
+      list.innerHTML = quizData.map(function (item, idx) {
+        const optsHtml = item.options.map(function (opt, oIdx) {
+          return `
+            <button type="button" class="option-btn quiz-option-btn" id="q-${item.id}-opt-${oIdx}" onclick="checkQuiz('${item.id}', ${oIdx})">
+              <span class="quiz-letter">${letters[oIdx]}</span>
+              <span>${escapeHtml(opt)}</span>
+            </button>
+          `;
+        }).join(``);
+
+        return `
+          <article class="exercise-card" id="card-${item.id}">
+            <p class="exercise-prompt">
+              <span class="exercise-num">${idx + 1}.</span>
+              ${escapeHtml(item.question)}
+            </p>
+            <div class="quiz-options-col">
+              ${optsHtml}
+            </div>
+            <div class="feedback-box" id="fb-${item.id}" aria-live="polite"></div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    function checkQuiz(itemId, chosenIdx) {
+      const item = quizData.find(function (q) { return q.id === itemId; });
+      if (!item) return;
+
+      const fb = document.getElementById(`fb-${itemId}`);
+      const chosenBtn = document.getElementById(`q-${itemId}-opt-${chosenIdx}`);
+      if (!fb || !chosenBtn) return;
+
+      if (chosenIdx === item.correct) {
+        item.options.forEach(function (_, oIdx) {
+          const btn = document.getElementById(`q-${itemId}-opt-${oIdx}`);
+          if (!btn) return;
+          btn.disabled = true;
+          btn.classList.remove(`is-try-again`);
+          if (oIdx === item.correct) {
+            btn.classList.add(`is-correct`);
+          }
+        });
+        fb.className = `feedback-box is-visible is-positive`;
+        fb.textContent = item.correctMsg;
+        solvedQuiz[itemId] = true;
+        updateProgress();
+      } else {
+        chosenBtn.classList.add(`is-try-again`);
+        fb.className = `feedback-box is-visible is-try-again`;
+        fb.textContent = item.hintMsg;
+      }
+    }
+
+    function updateProgress() {
+      const gCount = Object.keys(solvedGrammar).length;
+      const qCount = Object.keys(solvedQuiz).length;
+      const totalSolved = gCount + qCount;
+      const pct = Math.round((totalSolved / TOTAL_SCORE_ITEMS) * 100);
+
+      const progressText = document.getElementById(`progress-text`);
+      const progressFill = document.getElementById(`progress-fill`);
+      const progressBarRole = document.getElementById(`progress-bar-role`);
+      const statGrammar = document.getElementById(`stat-grammar`);
+      const statQuiz = document.getElementById(`stat-quiz`);
+      const statTotal = document.getElementById(`stat-total`);
+      const summaryCard = document.getElementById(`summary-card`);
+      const summaryHeading = document.getElementById(`summary-heading`);
+      const summaryMessage = document.getElementById(`summary-message`);
+
+      if (progressText) progressText.textContent = `${totalSolved} / ${TOTAL_SCORE_ITEMS} (${pct}%)`;
+      if (progressFill) progressFill.style.width = `${pct}%`;
+      if (progressBarRole) progressBarRole.setAttribute(`aria-valuenow`, String(totalSolved));
+
+      if (statGrammar) statGrammar.textContent = `${gCount} / ${grammarData.length}`;
+      if (statQuiz) statQuiz.textContent = `${qCount} / ${quizData.length}`;
+      if (statTotal) statTotal.textContent = `${pct}%`;
+
+      if (summaryCard && summaryHeading && summaryMessage) {
+        if (totalSolved === TOTAL_SCORE_ITEMS) {
+          summaryCard.classList.add(`is-leaf-highlight`);
+          summaryHeading.textContent = `Felicitări! Ai completat toate exercițiile!`;
+          summaryMessage.textContent = `Ai răspuns corect la toate cele 11 exerciții și ai stăpânit acțiunea, personajele și formele verbelor din „Povestea lui Harap-Alb”.`;
+        } else {
+          summaryCard.classList.remove(`is-leaf-highlight`);
+          summaryHeading.textContent = `Rezultatul tău la exerciții`;
+          summaryMessage.textContent = `Ai rezolvat ${totalSolved} din ${TOTAL_SCORE_ITEMS} itemi. Continuă cu exercițiile rămase pentru a ajunge la 100%.`;
+        }
+      }
+    }
+
+    function resetExercises() {
+      Object.keys(solvedGrammar).forEach(function (k) { delete solvedGrammar[k]; });
+      Object.keys(solvedQuiz).forEach(function (k) { delete solvedQuiz[k]; });
+      renderGrammar();
+      renderQuiz();
+      updateProgress();
+    }
+
+    // Initialize all sections
+    renderMoments();
+    renderCharacters();
+    renderVocab();
+    renderQA();
+    renderGrammar();
+    renderQuiz();
+    updateProgress();
+  </script>
+</body>
+</html>
